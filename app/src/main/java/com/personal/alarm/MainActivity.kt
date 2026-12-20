@@ -28,6 +28,7 @@ import com.personal.alarm.ui.settings.TaskPreviewScreen
 import com.personal.alarm.ui.settings.TaskQueueScreen
 import com.personal.alarm.ui.theme.AlarmTheme
 import com.personal.alarm.ui.theme.isDarkThemeActive
+import com.personal.alarm.update.UpdateState
 import kotlinx.coroutines.flow.MutableStateFlow
 
 private sealed interface AppScreen {
@@ -94,6 +95,7 @@ class MainActivity : ComponentActivity() {
                 val ringtones by vm.ringtones.collectAsState()
                 val isPreviewPlaying by vm.isPreviewPlaying.collectAsState()
                 val previewPlayingUri by vm.previewPlayingUri.collectAsState()
+                val updateState by vm.updateState.collectAsState()
 
                 LaunchedEffect(sessionState.phase) {
                     if (sessionState.phase != AlarmPhase.IDLE) {
@@ -133,6 +135,7 @@ class MainActivity : ComponentActivity() {
                     AppScreen.AlarmList -> {
                         AlarmListScreen(
                             alarms = alarms,
+                            hasUpdateAvailable = updateState is UpdateState.Available || updateState is UpdateState.ReadyToInstall,
                             onOpenSettings = { currentScreen = AppScreen.Settings },
                             onCreateAlarm = {
                                 editingAlarm = null
@@ -173,6 +176,7 @@ class MainActivity : ComponentActivity() {
                             currentRingtoneTitle = vm.resolveRingtoneTitle(settings.ringtoneUri),
                             isPreviewPlaying = isPreviewPlaying,
                             previewPlayingUri = previewPlayingUri,
+                            updateState = updateState,
                             onBack = { currentScreen = AppScreen.AlarmList },
                             onOpenTaskQueue = { currentScreen = AppScreen.TaskQueue },
                             onUpdateSettings = { transform -> vm.updateSettings(transform) },
@@ -180,6 +184,10 @@ class MainActivity : ComponentActivity() {
                             onPlayPreview = { uri -> vm.playRingtonePreview(uri) },
                             onStopPreview = { vm.stopRingtonePreview() },
                             onScheduleTestAlarm = { vm.scheduleTestAlarm() },
+                            onCheckUpdates = { vm.checkForUpdates(manual = true) },
+                            onDownloadUpdate = { release -> vm.downloadAndInstallUpdate(release) },
+                            onInstallReadyApk = { file -> vm.installReadyApk(file) },
+                            onDismissUpdateError = { vm.resetUpdateError() },
                         )
                     }
 

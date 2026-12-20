@@ -181,4 +181,20 @@
     <string name="pre_dismiss_subtitle_once">Тихо выключит этот будильник</string>
     <string name="pre_dismiss_subtitle_repeating">Пропустит только ближайшее срабатывание, расписание сохранится</string>
     <string name="pre_dismiss_hold_label">Удержи 1.5 с:\nОтключить</string>
+
+    <!-- About & Updates -->
+    <string name="section_about">О ПРИЛОЖЕНИИ</string>
+    <string name="setting_check_updates">Проверить обновления</string>
+    <string name="update_current_version">Lucid v%1$s</string>
+    <string name="update_checking">Проверяем релизы на GitHub…</string>
+    <string name="update_up_to_date">Установлена последняя версия (v%1$s)</string>
+    <string name="update_available_short">Доступно обновление %1$s — нажми для установки</string>
+    <string name="update_downloading_pct">Скачивание обновления… %1$d%%</string>
+    <string name="update_ready_short">Готово к установке %1$s — нажми для установки</string>
+    <string name="update_error_short">Ошибка обновления: %1$s</string>
+    <string name="update_dialog_title">Обновление %1$s</string>
+    <string name="update_dialog_default_notes">На GitHub вышла новая версия Lucid.</string>
+    <string name="action_update_now">Скачать и установить</string>
+    <string name="action_install_now">Установить</string>
+    <string name="action_close">Закрыть</string>
 </resources>

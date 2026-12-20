@@ -2,6 +2,7 @@ package com.personal.alarm.ui.main
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -66,6 +68,7 @@ import java.time.ZonedDateTime
 @Composable
 fun AlarmListScreen(
     alarms: List<Alarm>,
+    hasUpdateAvailable: Boolean = false,
     onOpenSettings: () -> Unit,
     onCreateAlarm: () -> Unit,
     onEditAlarm: (Alarm) -> Unit,
@@ -154,10 +157,21 @@ fun AlarmListScreen(
                     },
                     actions = {
                         IconButton(onClick = onOpenSettings) {
-                            Icon(
-                                imageVector = Icons.Default.Settings,
-                                contentDescription = stringResource(R.string.action_settings),
-                            )
+                            Box {
+                                Icon(
+                                    imageVector = Icons.Default.Settings,
+                                    contentDescription = stringResource(R.string.action_settings),
+                                )
+                                if (hasUpdateAvailable) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(8.dp)
+                                            .align(Alignment.TopEnd)
+                                            .clip(CircleShape)
+                                            .background(MaterialTheme.colorScheme.primary),
+                                    )
+                                }
+                            }
                         }
                     },
                 )

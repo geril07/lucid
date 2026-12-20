@@ -36,6 +36,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
@@ -50,6 +51,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,6 +67,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.personal.alarm.BuildConfig
 import com.personal.alarm.R
 import com.personal.alarm.audio.RingtoneItem
 import com.personal.alarm.domain.model.AppSettings
@@ -73,7 +76,10 @@ import com.personal.alarm.domain.model.SequenceTaskConfig
 import com.personal.alarm.domain.model.ThemeMode
 import com.personal.alarm.ui.common.AlarmUiStrings
 import com.personal.alarm.ui.theme.AlarmSuccess
+import com.personal.alarm.update.ReleaseInfo
+import com.personal.alarm.update.UpdateState
 import kotlinx.coroutines.launch
+import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,6 +89,7 @@ fun SettingsScreen(
     currentRingtoneTitle: String,
     isPreviewPlaying: Boolean,
     previewPlayingUri: String?,
+    updateState: UpdateState,
     onBack: () -> Unit,
     onOpenTaskQueue: () -> Unit,
     onUpdateSettings: ((AppSettings) -> AppSettings) -> Unit,
@@ -90,6 +97,10 @@ fun SettingsScreen(
     onPlayPreview: (String?) -> Unit,
     onStopPreview: () -> Unit,
     onScheduleTestAlarm: () -> Unit,
+    onCheckUpdates: () -> Unit,
+    onDownloadUpdate: (ReleaseInfo) -> Unit,
+    onInstallReadyApk: (File) -> Unit,
+    onDismissUpdateError: () -> Unit,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -100,6 +111,7 @@ fun SettingsScreen(
     var showThemeDialog by remember { mutableStateOf(false) }
     var activePicker by remember { mutableStateOf<OptionPicker?>(null) }
     var showMissingPermsForTestDialog by remember { mutableStateOf(false) }
+    var showUpdateDialog by remember { mutableStateOf(false) }
     var permState by remember { mutableStateOf(DevicePermissionsHelper.readState(context)) }
     var phonePermAskedOnce by remember { mutableStateOf(false) }
 
@@ -518,7 +530,117 @@ fun SettingsScreen(
                 }
             }
 
+            // 6. ABOUT & UPDATES
+            SettingsSection(title = stringResource(R.string.section_about)) {
+                val updateSubtitle = when (val st = updateState) {
+                    UpdateState.Idle -> stringResource(R.string.update_current_version, BuildConfig.VERSION_NAME)
+                    UpdateState.Checking -> stringResource(R.string.update_checking)
+                    UpdateState.UpToDate -> stringResource(R.string.update_up_to_date, BuildConfig.VERSION_NAME)
+                    is UpdateState.Available -> stringResource(R.string.update_available_short, st.release.tagName)
+                    is UpdateState.Downloading -> stringResource(
+                        R.string.update_downloading_pct,
+                        (st.progress * 100).toInt(),
+                    )
+                    is UpdateState.ReadyToInstall -> stringResource(R.string.update_ready_short, st.release.tagName)
+                    is UpdateState.Error -> stringResource(R.string.update_error_short, st.message)
+                }
+                SettingsRow(
+                    title = stringResource(R.string.setting_check_updates),
+                    subtitle = updateSubtitle,
+                    onClick = {
+                        when (updateState) {
+                            is UpdateState.Available,
+                            is UpdateState.Downloading,
+                            is UpdateState.ReadyToInstall,
+                            -> showUpdateDialog = true
+                            else -> onCheckUpdates()
+                        }
+                    },
+                )
+            }
+
             Spacer(modifier = Modifier.height(24.dp))
+        }
+    }
+
+    if (showUpdateDialog || updateState is UpdateState.Downloading) {
+        val activeRelease = when (val st = updateState) {
+            is UpdateState.Available -> st.release
+            is UpdateState.Downloading -> st.release
+            is UpdateState.ReadyToInstall -> st.release
+            else -> null
+        }
+        if (activeRelease != null) {
+            AlertDialog(
+                onDismissRequest = {
+                    if (updateState !is UpdateState.Downloading) {
+                        showUpdateDialog = false
+                    }
+                },
+                title = { Text(stringResource(R.string.update_dialog_title, activeRelease.tagName)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (activeRelease.releaseNotes.isNotBlank()) {
+                            Text(
+                                text = activeRelease.releaseNotes,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        } else {
+                            Text(
+                                text = stringResource(R.string.update_dialog_default_notes),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (updateState is UpdateState.Downloading) {
+                            LinearProgressIndicator(
+                                progress = { updateState.progress },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.update_downloading_pct,
+                                    (updateState.progress * 100).toInt(),
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    when (val st = updateState) {
+                        is UpdateState.Available -> {
+                            TextButton(onClick = { onDownloadUpdate(st.release) }) {
+                                Text(stringResource(R.string.action_update_now))
+                            }
+                        }
+                        is UpdateState.ReadyToInstall -> {
+                            TextButton(onClick = { onInstallReadyApk(st.apkFile) }) {
+                                Text(stringResource(R.string.action_install_now))
+                            }
+                        }
+                        else -> Unit
+                    }
+                },
+                dismissButton = {
+                    if (updateState !is UpdateState.Downloading) {
+                        TextButton(onClick = { showUpdateDialog = false }) {
+                            Text(stringResource(R.string.action_close))
+                        }
+                    }
+                },
+            )
+        }
+    }
+
+    if (updateState is UpdateState.Error) {
+        LaunchedEffect(updateState) {
+            snackbarHostState.showSnackbar(
+                context.getString(R.string.update_error_short, updateState.message)
+            )
+            onDismissUpdateError()
         }
     }
 

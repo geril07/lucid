@@ -181,4 +181,20 @@
     <string name="pre_dismiss_subtitle_once">Quietly turns off this alarm</string>
     <string name="pre_dismiss_subtitle_repeating">Skips only this occurrence; schedule stays active</string>
     <string name="pre_dismiss_hold_label">Hold 1.5 s:\nDismiss</string>
+
+    <!-- About & Updates -->
+    <string name="section_about">ABOUT &amp; UPDATES</string>
+    <string name="setting_check_updates">Check for updates</string>
+    <string name="update_current_version">Lucid v%1$s</string>
+    <string name="update_checking">Checking GitHub releases…</string>
+    <string name="update_up_to_date">Up to date (v%1$s)</string>
+    <string name="update_available_short">Update available: %1$s — tap to install</string>
+    <string name="update_downloading_pct">Downloading update… %1$d%%</string>
+    <string name="update_ready_short">Ready to install %1$s — tap to install</string>
+    <string name="update_error_short">Update check failed: %1$s</string>
+    <string name="update_dialog_title">Update %1$s</string>
+    <string name="update_dialog_default_notes">A new version of Lucid is available on GitHub.</string>
+    <string name="action_update_now">Download &amp; install</string>
+    <string name="action_install_now">Install</string>
+    <string name="action_close">Close</string>
 </resources>
