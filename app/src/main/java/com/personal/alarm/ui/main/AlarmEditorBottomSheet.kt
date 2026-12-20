@@ -3,6 +3,7 @@ package com.personal.alarm.ui.main
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,13 +25,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimeInput
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,7 +39,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -55,9 +59,11 @@ fun AlarmEditorBottomSheet(
     editingAlarm: Alarm?,
     onDismiss: () -> Unit,
     onSave: (id: Long, hour: Int, minute: Int, repeatMode: RepeatMode, customDays: Set<DayOfWeek>) -> Unit,
-    onDelete: ((Long) -> Unit)? = null,
+    onAutoSave: (id: Long, hour: Int, minute: Int, repeatMode: RepeatMode, customDays: Set<DayOfWeek>) -> Unit,
 ) {
     val context = LocalContext.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val neutralFocus = remember { FocusRequester() }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val defaultTime = remember { LocalTime.now().plusHours(1).withMinute(0) }
 
@@ -67,15 +73,47 @@ fun AlarmEditorBottomSheet(
         is24Hour = true,
     )
 
-    var repeatMode by remember(editingAlarm) {
+    var repeatMode by remember(editingAlarm?.id) {
         mutableStateOf(editingAlarm?.repeatMode ?: RepeatMode.ONCE)
     }
-    var customDays by remember(editingAlarm) {
+    var customDays by remember(editingAlarm?.id) {
         mutableStateOf(editingAlarm?.customDays ?: emptySet())
     }
     var repeatMenuExpanded by remember { mutableStateOf(false) }
 
     val canSave = repeatMode != RepeatMode.CUSTOM || customDays.isNotEmpty()
+
+    // Prevent TimeInput from grabbing focus and popping the keyboard on sheet open
+    LaunchedEffect(Unit) {
+        runCatching { neutralFocus.requestFocus() }
+        keyboardController?.hide()
+    }
+
+    // Auto-save edits immediately for existing alarms
+    LaunchedEffect(
+        editingAlarm?.id,
+        timePickerState.hour,
+        timePickerState.minute,
+        repeatMode,
+        customDays,
+    ) {
+        if (editingAlarm != null && canSave) {
+            val normalizedDays = if (repeatMode == RepeatMode.CUSTOM) customDays else emptySet()
+            val changed = timePickerState.hour != editingAlarm.hour ||
+                timePickerState.minute != editingAlarm.minute ||
+                repeatMode != editingAlarm.repeatMode ||
+                normalizedDays != editingAlarm.customDays
+            if (changed) {
+                onAutoSave(
+                    editingAlarm.id,
+                    timePickerState.hour,
+                    timePickerState.minute,
+                    repeatMode,
+                    normalizedDays,
+                )
+            }
+        }
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -89,6 +127,14 @@ fun AlarmEditorBottomSheet(
                 .padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
+            // Neutral focus target placed before TimeInput so IME stays hidden until user taps
+            Box(
+                modifier = Modifier
+                    .size(1.dp)
+                    .focusRequester(neutralFocus)
+                    .focusable(),
+            )
+
             Text(
                 text = if (editingAlarm == null) {
                     stringResource(R.string.editor_new_alarm)
@@ -226,28 +272,11 @@ fun AlarmEditorBottomSheet(
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (editingAlarm != null && onDelete != null) {
-                    OutlinedButton(
-                        onClick = { onDelete(editingAlarm.id) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        shape = RoundedCornerShape(12.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.action_delete),
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    }
-                }
+            if (editingAlarm == null) {
                 Button(
                     onClick = {
                         onSave(
-                            editingAlarm?.id ?: 0L,
+                            0L,
                             timePickerState.hour,
                             timePickerState.minute,
                             repeatMode,
@@ -256,7 +285,7 @@ fun AlarmEditorBottomSheet(
                     },
                     enabled = canSave,
                     modifier = Modifier
-                        .weight(1f)
+                        .fillMaxWidth()
                         .height(48.dp),
                     shape = RoundedCornerShape(12.dp),
                 ) {

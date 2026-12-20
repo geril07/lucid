@@ -150,20 +150,18 @@ class MainActivity : ComponentActivity() {
                         )
 
                         if (showAlarmSheet) {
+                            val liveEditingAlarm = editingAlarm?.let { ed ->
+                                alarms.find { it.id == ed.id } ?: ed
+                            }
                             AlarmEditorBottomSheet(
-                                editingAlarm = editingAlarm,
+                                editingAlarm = liveEditingAlarm,
                                 onDismiss = { showAlarmSheet = false },
                                 onSave = { id, hour, minute, repeatMode, customDays ->
                                     vm.saveAlarm(id, hour, minute, repeatMode, customDays)
                                     showAlarmSheet = false
                                 },
-                                onDelete = if (editingAlarm != null) {
-                                    { id ->
-                                        vm.deleteAlarm(id)
-                                        showAlarmSheet = false
-                                    }
-                                } else {
-                                    null
+                                onAutoSave = { id, hour, minute, repeatMode, customDays ->
+                                    vm.saveAlarm(id, hour, minute, repeatMode, customDays)
                                 },
                             )
                         }

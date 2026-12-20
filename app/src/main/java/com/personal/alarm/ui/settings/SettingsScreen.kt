@@ -49,6 +49,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -687,11 +688,13 @@ fun SettingsScreen(
     }
 
     if (showRingtoneSheet) {
+        val ringtoneSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ModalBottomSheet(
             onDismissRequest = {
                 onStopPreview()
                 showRingtoneSheet = false
             },
+            sheetState = ringtoneSheetState,
             containerColor = MaterialTheme.colorScheme.surface,
         ) {
             Column(
@@ -709,25 +712,24 @@ fun SettingsScreen(
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(380.dp),
+                        .height(420.dp),
                 ) {
                     items(ringtones, key = { it.uriString ?: "__default__" }) { item ->
                         val selected = item.uriString == settings.ringtoneUri
+                        val playingThis = isPreviewPlaying && previewPlayingUri == item.uriString
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
                                     onUpdateSettings { it.copy(ringtoneUri = item.uriString) }
-                                    onPlayPreview(item.uriString)
                                 }
-                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                                .padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             RadioButton(
                                 selected = selected,
                                 onClick = {
                                     onUpdateSettings { it.copy(ringtoneUri = item.uriString) }
-                                    onPlayPreview(item.uriString)
                                 },
                             )
                             Text(
@@ -737,6 +739,13 @@ fun SettingsScreen(
                                     .weight(1f)
                                     .padding(start = 8.dp),
                             )
+                            IconButton(onClick = { onTogglePreview(item.uriString) }) {
+                                Icon(
+                                    imageVector = if (playingThis) Icons.Default.Stop else Icons.Default.PlayArrow,
+                                    contentDescription = stringResource(R.string.action_preview),
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                         }
                     }
                 }

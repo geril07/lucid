@@ -36,6 +36,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -215,14 +216,12 @@ fun TaskQueueScreen(
         }
     }
 
-    editingTask?.let { task ->
+    editingTask?.let { initialTask ->
+        val liveTask = tasks.find { it.id == initialTask.id } ?: initialTask
         TaskConfigEditorSheet(
-            task = task,
+            task = liveTask,
             onDismiss = { editingTask = null },
-            onSave = { updated ->
-                onUpdateTask(updated)
-                editingTask = null
-            },
+            onChange = { updated -> onUpdateTask(updated) },
             onPreview = { draft ->
                 editingTask = null
                 onPreviewTask(draft)
@@ -321,18 +320,18 @@ private fun TaskQueueRow(
 private fun TaskConfigEditorSheet(
     task: TaskConfig,
     onDismiss: () -> Unit,
-    onSave: (TaskConfig) -> Unit,
+    onChange: (TaskConfig) -> Unit,
     onPreview: (TaskConfig) -> Unit,
 ) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         when (task) {
             is MathTaskConfig -> {
-                var difficulty by remember(task) { mutableStateOf(task.difficulty) }
-                var count by remember(task) { mutableIntStateOf(task.problemCount) }
-                val draft = task.copy(difficulty = difficulty, problemCount = count)
+                var count by remember(task.id, task.problemCount) { mutableIntStateOf(task.problemCount) }
 
                 Column(
                     modifier = Modifier
@@ -341,18 +340,30 @@ private fun TaskConfigEditorSheet(
                         .padding(horizontal = 24.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Text(
-                        text = stringResource(R.string.task_math),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.task_math),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        OutlinedButton(
+                            onClick = { onPreview(task.copy(problemCount = count)) },
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                        ) {
+                            Text(stringResource(R.string.action_try))
+                        }
+                    }
 
                     Text(stringResource(R.string.math_difficulty_label), style = MaterialTheme.typography.labelLarge)
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         MathDifficulty.entries.forEach { diff ->
                             FilterChip(
-                                selected = difficulty == diff,
-                                onClick = { difficulty = diff },
+                                selected = task.difficulty == diff,
+                                onClick = { onChange(task.copy(difficulty = diff, problemCount = count)) },
                                 label = { Text(difficultyFullLabel(diff)) },
                                 modifier = Modifier.fillMaxWidth(),
                             )
@@ -363,35 +374,21 @@ private fun TaskConfigEditorSheet(
                     Slider(
                         value = count.toFloat(),
                         onValueChange = { count = it.roundToInt().coerceIn(1, 10) },
+                        onValueChangeFinished = {
+                            if (count != task.problemCount) {
+                                onChange(task.copy(problemCount = count))
+                            }
+                        },
                         valueRange = 1f..10f,
                         steps = 8,
                     )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        OutlinedButton(
-                            onClick = { onPreview(draft) },
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text(stringResource(R.string.action_try))
-                        }
-                        Button(
-                            onClick = { onSave(draft) },
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text(stringResource(R.string.action_save))
-                        }
-                    }
                     Spacer(modifier = Modifier.height(8.dp))
                 }
             }
 
             is SequenceTaskConfig -> {
-                var gridSize by remember(task) { mutableIntStateOf(task.gridSize) }
-                var length by remember(task) { mutableIntStateOf(task.sequenceLength) }
-                val draft = task.copy(gridSize = gridSize, sequenceLength = length)
+                var length by remember(task.id, task.sequenceLength) { mutableIntStateOf(task.sequenceLength) }
 
                 Column(
                     modifier = Modifier
@@ -400,11 +397,23 @@ private fun TaskConfigEditorSheet(
                         .padding(horizontal = 24.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Text(
-                        text = stringResource(R.string.add_task_sequence_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.add_task_sequence_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        OutlinedButton(
+                            onClick = { onPreview(task.copy(sequenceLength = length)) },
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                        ) {
+                            Text(stringResource(R.string.action_try))
+                        }
+                    }
 
                     Text(stringResource(R.string.seq_grid_size_label), style = MaterialTheme.typography.labelLarge)
                     Row(
@@ -413,8 +422,8 @@ private fun TaskConfigEditorSheet(
                     ) {
                         (2..5).forEach { size ->
                             FilterChip(
-                                selected = gridSize == size,
-                                onClick = { gridSize = size },
+                                selected = task.gridSize == size,
+                                onClick = { onChange(task.copy(gridSize = size, sequenceLength = length)) },
                                 label = { Text("${size}×${size}") },
                                 modifier = Modifier.weight(1f),
                             )
@@ -425,27 +434,15 @@ private fun TaskConfigEditorSheet(
                     Slider(
                         value = length.toFloat(),
                         onValueChange = { length = it.roundToInt().coerceIn(3, 10) },
+                        onValueChangeFinished = {
+                            if (length != task.sequenceLength) {
+                                onChange(task.copy(sequenceLength = length))
+                            }
+                        },
                         valueRange = 3f..10f,
                         steps = 6,
                     )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        OutlinedButton(
-                            onClick = { onPreview(draft) },
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text(stringResource(R.string.action_try))
-                        }
-                        Button(
-                            onClick = { onSave(draft) },
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text(stringResource(R.string.action_save))
-                        }
-                    }
                     Spacer(modifier = Modifier.height(8.dp))
                 }
             }
