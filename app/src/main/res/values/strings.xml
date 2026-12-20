@@ -1,0 +1,184 @@
+<resources>
+    <string name="app_name">Lucid</string>
+
+    <!-- Main screen -->
+    <string name="alarms_title">Alarms</string>
+    <string name="no_active_alarms">No active alarms</string>
+    <string name="next_in_less_than_min">Next in less than a minute</string>
+    <string name="next_in_prefix">Next in %1$s</string>
+    <string name="unit_days_short">%1$dd</string>
+    <string name="unit_hours_short">%1$dh</string>
+    <string name="unit_minutes_short">%1$dm</string>
+    <string name="empty_alarms_hint">No alarms yet.\nTap + to add one.</string>
+    <string name="selected_count">Selected: %1$d</string>
+    <string name="action_cancel_selection">Cancel selection</string>
+    <string name="action_select_all">Select all</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_new_alarm">New alarm</string>
+    <string name="action_delete_count">Delete (%1$d)</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_back">Back</string>
+    <string name="action_try">Try</string>
+    <string name="action_menu">Menu</string>
+
+    <!-- Alarm editor -->
+    <string name="editor_new_alarm">New alarm</string>
+    <string name="editor_edit_alarm">Edit alarm</string>
+    <string name="repeat_label">Repeat</string>
+    <string name="repeat_once">Once</string>
+    <string name="repeat_once_today">Once · today</string>
+    <string name="repeat_once_tomorrow">Once · tomorrow</string>
+    <string name="repeat_daily">Every day</string>
+    <string name="repeat_weekdays">Mon–Fri</string>
+    <string name="repeat_custom">Custom days</string>
+    <string name="repeat_select_at_least_one_day">Select at least one day</string>
+    <string name="day_mon">Mon</string>
+    <string name="day_tue">Tue</string>
+    <string name="day_wed">Wed</string>
+    <string name="day_thu">Thu</string>
+    <string name="day_fri">Fri</string>
+    <string name="day_sat">Sat</string>
+    <string name="day_sun">Sun</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="section_appearance">APPEARANCE</string>
+    <string name="setting_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+
+    <string name="section_tasks">DISMISS TASKS</string>
+    <string name="setting_task_queue">Task queue</string>
+    <string name="tasks_none_swipe">None — swipe to dismiss</string>
+    <string name="task_math">Math</string>
+    <string name="task_sequence">Sequence</string>
+    <string name="task_grid_short">Grid</string>
+
+    <string name="section_sound">SOUND &amp; VIBRATION</string>
+    <string name="setting_ringtone">Ringtone</string>
+    <string name="ringtone_default">System default</string>
+    <string name="ringtone_selected">Selected ringtone</string>
+    <string name="ringtone_picker_title">Choose ringtone</string>
+    <string name="action_preview">Preview</string>
+    <string name="setting_vibration">Vibration</string>
+    <string name="setting_rising_volume">Gradual volume</string>
+    <string name="option_off">Off</string>
+    <string name="option_seconds">%1$d s</string>
+    <string name="option_minutes">%1$d min</string>
+    <string name="sound_volume_note">Volume is controlled by the phone\'s alarm volume slider</string>
+
+    <string name="section_behavior">BEHAVIOR &amp; PROTECTION</string>
+    <string name="setting_snooze_button">Snooze button</string>
+    <string name="setting_snooze_duration">Snooze duration</string>
+    <string name="setting_inactivity_pause">Pause while solving: inactivity</string>
+    <string name="setting_inactivity_dialog_title">Inactivity timeout</string>
+    <string name="setting_wake_check">Wake-up check</string>
+    <string name="setting_wake_check_delay">Check after</string>
+    <string name="setting_wake_check_dialog_title">Wake-up check delay</string>
+
+    <string name="section_test">TEST</string>
+    <string name="button_test_alarm">Test alarm in 15 s</string>
+    <string name="snackbar_test_alarm_scheduled">Test alarm will fire in 15 s — you can lock the screen</string>
+    <string name="snackbar_test_alarm_short">Test alarm will fire in 15 s</string>
+    <string name="dialog_missing_perms_title">Missing permissions</string>
+    <string name="dialog_missing_perms_body">Without these permissions the alarm screen may not open automatically over the lock screen (sound will play, and you can open the app manually):\n\n%1$s\n\nConfigure them in the Permissions &amp; Background section below first.</string>
+    <string name="action_run_anyway">Run anyway</string>
+    <string name="action_configure_first">Configure first</string>
+
+    <string name="section_permissions">PERMISSIONS &amp; BACKGROUND</string>
+    <string name="perm_notifications_title">Notifications</string>
+    <string name="perm_notifications_desc">Required to display the alarm</string>
+    <string name="perm_fsi_title">Full-screen over lock screen (FSI)</string>
+    <string name="perm_fsi_desc">Allows the alarm screen to open automatically</string>
+    <string name="perm_exact_title">Exact alarms</string>
+    <string name="perm_exact_desc">Fires at the exact scheduled minute</string>
+    <string name="perm_battery_title">Unrestricted battery</string>
+    <string name="perm_battery_desc">Prevents the system from killing alarms in background</string>
+    <string name="perm_phone_title">Pause during phone calls</string>
+    <string name="perm_phone_desc">Optional — stays quiet while on a call</string>
+    <string name="perm_miui_lockscreen_title">Show on lock screen (HyperOS)</string>
+    <string name="perm_miui_lockscreen_desc">Other permissions → Show on Lock screen</string>
+    <string name="perm_miui_popups_title">Background pop-ups (HyperOS)</string>
+    <string name="perm_miui_popups_desc">Other permissions → Open new windows in background</string>
+    <string name="perm_miui_autostart_title">Background autostart (HyperOS)</string>
+    <string name="perm_miui_autostart_desc">Keeps alarms working after reboot</string>
+    <string name="perm_app_settings_title">System app settings</string>
+    <string name="perm_app_settings_desc">Additional system permissions</string>
+    <string name="perm_status_granted">Granted</string>
+    <string name="perm_status_enable">Enable</string>
+    <string name="perm_status_check">Check</string>
+
+    <!-- Task Queue -->
+    <string name="task_queue_title">Task queue</string>
+    <string name="task_queue_empty">Queue is empty.\nThe alarm will dismiss right after swipe.</string>
+    <string name="action_add_task">Add task</string>
+    <string name="add_task_math_desc">Arithmetic problems with configurable difficulty and count</string>
+    <string name="add_task_sequence_title">Grid sequence</string>
+    <string name="add_task_sequence_desc">Memorize and repeat the highlighted tile order</string>
+    <string name="task_math_summary">%1$s · %2$d probs</string>
+    <string name="task_sequence_summary">%1$d×%1$d grid · length %2$d</string>
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
+    <string name="math_difficulty_label">Difficulty</string>
+    <string name="math_count_label">Number of problems: %1$d</string>
+    <string name="diff_easy">Easy</string>
+    <string name="diff_medium">Medium</string>
+    <string name="diff_hard">Hard</string>
+    <string name="diff_very_hard">Very hard</string>
+    <string name="diff_easy_full">Easy (a + b)</string>
+    <string name="diff_medium_full">Medium (a × b)</string>
+    <string name="diff_hard_full">Hard (a × b + c)</string>
+    <string name="diff_very_hard_full">Very hard (a × b × c)</string>
+    <string name="seq_grid_size_label">Grid size</string>
+    <string name="seq_length_label">Sequence length: %1$d</string>
+    <string name="task_preview_title">Task preview (silent)</string>
+    <string name="task_preview_done">Task completed!</string>
+    <string name="task_preview_return">Back to settings</string>
+
+    <!-- Active Alarm & Wake-up Check -->
+    <string name="test_alarm_badge">Test alarm</string>
+    <string name="call_paused_banner">Phone call — alarm paused</string>
+    <string name="swipe_dismiss">Dismiss</string>
+    <string name="swipe_solve_dismiss">Solve to dismiss</string>
+    <string name="button_snooze_min">Snooze (%1$d min)</string>
+    <string name="status_sound_returns_in">Sound returns in %1$s</string>
+    <string name="status_sound_returned">Sound returned — solve the task!</string>
+    <string name="status_call_paused_short">Phone call — paused</string>
+    <string name="task_progress_header">Task %1$d of %2$d · %3$s</string>
+    <string name="math_progress_of">(%1$d of %2$d)</string>
+    <string name="seq_memorize">Memorize the order...</string>
+    <string name="seq_error_replay">Wrong tile — watch again</string>
+    <string name="seq_repeat_progress">Repeat the order (%1$d/%2$d)</string>
+    <string name="action_show_again">Show again</string>
+    <string name="action_emergency_exit">Emergency dismiss</string>
+    <string name="emergency_dialog_title">Emergency dismiss</string>
+    <string name="emergency_dialog_desc">Hold the button continuously for %1$d seconds. Releasing early resets the progress.</string>
+    <string name="emergency_hold_label">Hold</string>
+    <string name="wake_check_title">Are you still awake?</string>
+    <string name="wake_check_remaining">%1$s left before alarm repeats</string>
+    <string name="wake_check_hold_label">Hold 1.5 s:\nI\'m awake</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">Active alarm</string>
+    <string name="notif_channel_desc">Full-screen alerts for active alarms and wake-up checks</string>
+    <string name="notif_alarm_title">Alarm %1$s</string>
+    <string name="notif_tap_open">Tap to open</string>
+    <string name="notif_tap_confirm">Tap to confirm</string>
+    <string name="notif_return_to_alarm">Return to alarm</string>
+    <string name="notif_channel_upcoming_name">Upcoming alarm</string>
+    <string name="notif_channel_upcoming_desc">Silent reminder before an alarm rings</string>
+    <string name="notif_upcoming_title">Upcoming alarm · %1$s</string>
+    <string name="notif_upcoming_text">Tap to dismiss early</string>
+    <string name="action_dismiss_early">Dismiss early</string>
+
+    <!-- Early dismissal & upcoming reminder -->
+    <string name="setting_upcoming_reminder">Reminder before alarm</string>
+    <string name="schedule_skipped_suffix">%1$s · Skipped</string>
+    <string name="pre_dismiss_title">Dismiss early · %1$s</string>
+    <string name="pre_dismiss_subtitle_once">Quietly turns off this alarm</string>
+    <string name="pre_dismiss_subtitle_repeating">Skips only this occurrence; schedule stays active</string>
+    <string name="pre_dismiss_hold_label">Hold 1.5 s:\nDismiss</string>
+</resources>

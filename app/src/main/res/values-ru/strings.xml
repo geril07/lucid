@@ -1,0 +1,184 @@
+<resources>
+    <string name="app_name">Lucid</string>
+
+    <!-- Main screen -->
+    <string name="alarms_title">Будильники</string>
+    <string name="no_active_alarms">Нет активных</string>
+    <string name="next_in_less_than_min">Следующий меньше чем через минуту</string>
+    <string name="next_in_prefix">Следующий через %1$s</string>
+    <string name="unit_days_short">%1$d д</string>
+    <string name="unit_hours_short">%1$d ч</string>
+    <string name="unit_minutes_short">%1$d мин</string>
+    <string name="empty_alarms_hint">Нет будильников.\nНажми +, чтобы добавить.</string>
+    <string name="selected_count">Выбрано: %1$d</string>
+    <string name="action_cancel_selection">Отменить выбор</string>
+    <string name="action_select_all">Выбрать все</string>
+    <string name="action_settings">Настройки</string>
+    <string name="action_new_alarm">Новый будильник</string>
+    <string name="action_delete_count">Удалить (%1$d)</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_back">Назад</string>
+    <string name="action_try">Попробовать</string>
+    <string name="action_menu">Меню</string>
+
+    <!-- Alarm editor -->
+    <string name="editor_new_alarm">Новый будильник</string>
+    <string name="editor_edit_alarm">Редактировать</string>
+    <string name="repeat_label">Повторение</string>
+    <string name="repeat_once">Одноразово</string>
+    <string name="repeat_once_today">Одноразово · сегодня</string>
+    <string name="repeat_once_tomorrow">Одноразово · завтра</string>
+    <string name="repeat_daily">Ежедневно</string>
+    <string name="repeat_weekdays">Пн–Пт</string>
+    <string name="repeat_custom">Свои дни</string>
+    <string name="repeat_select_at_least_one_day">Выбери хотя бы один день недели</string>
+    <string name="day_mon">Пн</string>
+    <string name="day_tue">Вт</string>
+    <string name="day_wed">Ср</string>
+    <string name="day_thu">Чт</string>
+    <string name="day_fri">Пт</string>
+    <string name="day_sat">Сб</string>
+    <string name="day_sun">Вс</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Настройки</string>
+    <string name="section_appearance">ВНЕШНИЙ ВИД</string>
+    <string name="setting_theme">Тема</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_light">Светлая</string>
+
+    <string name="section_tasks">ЗАДАЧИ ДЛЯ ВЫКЛЮЧЕНИЯ</string>
+    <string name="setting_task_queue">Очередь задач</string>
+    <string name="tasks_none_swipe">Не заданы — выкл. свайпом</string>
+    <string name="task_math">Математика</string>
+    <string name="task_sequence">Последовательность</string>
+    <string name="task_grid_short">Сетка</string>
+
+    <string name="section_sound">ЗВУК И ВИБРАЦИЯ</string>
+    <string name="setting_ringtone">Мелодия</string>
+    <string name="ringtone_default">Системная по умолчанию</string>
+    <string name="ringtone_selected">Выбранная мелодия</string>
+    <string name="ringtone_picker_title">Выбор мелодии</string>
+    <string name="action_preview">Прослушать</string>
+    <string name="setting_vibration">Вибрация</string>
+    <string name="setting_rising_volume">Нарастание громкости</string>
+    <string name="option_off">Выкл</string>
+    <string name="option_seconds">%1$d с</string>
+    <string name="option_minutes">%1$d мин</string>
+    <string name="sound_volume_note">Громкость регулируется системным ползунком телефона</string>
+
+    <string name="section_behavior">ПОВЕДЕНИЕ И ЗАЩИТА</string>
+    <string name="setting_snooze_button">Кнопка «Отложить»</string>
+    <string name="setting_snooze_duration">Длительность откладывания</string>
+    <string name="setting_inactivity_pause">Пауза при решении: бездействие</string>
+    <string name="setting_inactivity_dialog_title">Таймер бездействия</string>
+    <string name="setting_wake_check">Проверка «Ты встал?»</string>
+    <string name="setting_wake_check_delay">Через сколько</string>
+    <string name="setting_wake_check_dialog_title">Проверка пробуждения через</string>
+
+    <string name="section_test">ПРОВЕРКА РАБОТЫ</string>
+    <string name="button_test_alarm">Тестовый будильник через 15 с</string>
+    <string name="snackbar_test_alarm_scheduled">Тестовый будильник сработает через 15 с — можно погасить экран</string>
+    <string name="snackbar_test_alarm_short">Тестовый будильник сработает через 15 с</string>
+    <string name="dialog_missing_perms_title">Не выданы разрешения</string>
+    <string name="dialog_missing_perms_body">Без этих разрешений экран будильника может не открыться сам поверх блокировки (звук пойдёт, но придётся открыть приложение вручную):\n\n%1$s\n\nПрокликай секцию «Разрешения и фон» ниже перед тестом.</string>
+    <string name="action_run_anyway">Всё равно запустить</string>
+    <string name="action_configure_first">Сначала настроить</string>
+
+    <string name="section_permissions">РАЗРЕШЕНИЯ И ФОН</string>
+    <string name="perm_notifications_title">Уведомления</string>
+    <string name="perm_notifications_desc">Обязательно для показа будильника</string>
+    <string name="perm_fsi_title">Поверх экрана блокировки (FSI)</string>
+    <string name="perm_fsi_desc">Чтобы экран будильника открывался сам</string>
+    <string name="perm_exact_title">Точные будильники</string>
+    <string name="perm_exact_desc">Срабатывание ровно в назначенную минуту</string>
+    <string name="perm_battery_title">Батарея без ограничений</string>
+    <string name="perm_battery_desc">Чтобы система не убивала будильник в фоне</string>
+    <string name="perm_phone_title">Пауза при телефонном звонке</string>
+    <string name="perm_phone_desc">Опционально — тишина во время разговора</string>
+    <string name="perm_miui_lockscreen_title">Экран блокировки (HyperOS)</string>
+    <string name="perm_miui_lockscreen_desc">Другие разрешения → Отображать на экране блокировки</string>
+    <string name="perm_miui_popups_title">Всплывающие окна в фоне (HyperOS)</string>
+    <string name="perm_miui_popups_desc">Другие разрешения → Открывать новые окна в фоне</string>
+    <string name="perm_miui_autostart_title">Автозапуск в фоне (HyperOS)</string>
+    <string name="perm_miui_autostart_desc">Чтобы будильник работал после перезагрузки</string>
+    <string name="perm_app_settings_title">Системные настройки приложения</string>
+    <string name="perm_app_settings_desc">Дополнительные системные разрешения</string>
+    <string name="perm_status_granted">Включено</string>
+    <string name="perm_status_enable">Включить</string>
+    <string name="perm_status_check">Проверить</string>
+
+    <!-- Task Queue -->
+    <string name="task_queue_title">Очередь задач</string>
+    <string name="task_queue_empty">Очередь пуста.\nБудильник выключится сразу после свайпа.</string>
+    <string name="action_add_task">Добавить задачу</string>
+    <string name="add_task_math_desc">Примеры с настраиваемой сложностью и количеством</string>
+    <string name="add_task_sequence_title">Последовательность на сетке</string>
+    <string name="add_task_sequence_desc">Запомни и повтори порядок подсвеченных клеток</string>
+    <string name="task_math_summary">%1$s · %2$d прим.</string>
+    <string name="task_sequence_summary">Сетка %1$d×%1$d · длина %2$d</string>
+    <string name="action_move_up">Выше</string>
+    <string name="action_move_down">Ниже</string>
+    <string name="math_difficulty_label">Сложность</string>
+    <string name="math_count_label">Количество примеров: %1$d</string>
+    <string name="diff_easy">Лёгкая</string>
+    <string name="diff_medium">Средняя</string>
+    <string name="diff_hard">Сложная</string>
+    <string name="diff_very_hard">Очень сложная</string>
+    <string name="diff_easy_full">Лёгкая (a + b)</string>
+    <string name="diff_medium_full">Средняя (a × b)</string>
+    <string name="diff_hard_full">Сложная (a × b + c)</string>
+    <string name="diff_very_hard_full">Очень сложная (a × b × c)</string>
+    <string name="seq_grid_size_label">Размер сетки</string>
+    <string name="seq_length_label">Длина последовательности: %1$d</string>
+    <string name="task_preview_title">Тест задачи (без звука)</string>
+    <string name="task_preview_done">Задача решена!</string>
+    <string name="task_preview_return">Вернуться к настройкам</string>
+
+    <!-- Active Alarm & Wake-up Check -->
+    <string name="test_alarm_badge">Тестовый будильник</string>
+    <string name="call_paused_banner">Телефонный звонок — будильник на паузе</string>
+    <string name="swipe_dismiss">Выключить</string>
+    <string name="swipe_solve_dismiss">Решить и выключить</string>
+    <string name="button_snooze_min">Отложить (%1$d мин)</string>
+    <string name="status_sound_returns_in">Звук вернётся через %1$s</string>
+    <string name="status_sound_returned">Звук вернулся — реши задачу!</string>
+    <string name="status_call_paused_short">Телефонный звонок — пауза</string>
+    <string name="task_progress_header">Задача %1$d из %2$d · %3$s</string>
+    <string name="math_progress_of">(%1$d из %2$d)</string>
+    <string name="seq_memorize">Запоминай порядок...</string>
+    <string name="seq_error_replay">Ошибка — смотрим снова</string>
+    <string name="seq_repeat_progress">Повтори порядок (%1$d/%2$d)</string>
+    <string name="action_show_again">Показать ещё раз</string>
+    <string name="action_emergency_exit">Экстренно выключить</string>
+    <string name="emergency_dialog_title">Экстренное выключение</string>
+    <string name="emergency_dialog_desc">Удерживай кнопку непрерывно %1$d секунд. Если отпустить раньше — прогресс сбросится.</string>
+    <string name="emergency_hold_label">Удержи</string>
+    <string name="wake_check_title">Ты ещё не спишь?</string>
+    <string name="wake_check_remaining">Осталось %1$s до повтора</string>
+    <string name="wake_check_hold_label">Удержи 1.5 с:\nЯ встал</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">Активный будильник</string>
+    <string name="notif_channel_desc">Полноэкранные уведомления активного будильника и проверки пробуждения</string>
+    <string name="notif_alarm_title">Будильник %1$s</string>
+    <string name="notif_tap_open">Нажми, чтобы открыть</string>
+    <string name="notif_tap_confirm">Нажми, чтобы подтвердить</string>
+    <string name="notif_return_to_alarm">Вернись к будильнику</string>
+    <string name="notif_channel_upcoming_name">Скорый будильник</string>
+    <string name="notif_channel_upcoming_desc">Тихое напоминание перед срабатыванием будильника</string>
+    <string name="notif_upcoming_title">Скоро будильник · %1$s</string>
+    <string name="notif_upcoming_text">Нажми, чтобы отключить заранее</string>
+    <string name="action_dismiss_early">Отключить заранее</string>
+
+    <!-- Early dismissal & upcoming reminder -->
+    <string name="setting_upcoming_reminder">Напоминание до звонка</string>
+    <string name="schedule_skipped_suffix">%1$s · Пропущен</string>
+    <string name="pre_dismiss_title">Отключить заранее · %1$s</string>
+    <string name="pre_dismiss_subtitle_once">Тихо выключит этот будильник</string>
+    <string name="pre_dismiss_subtitle_repeating">Пропустит только ближайшее срабатывание, расписание сохранится</string>
+    <string name="pre_dismiss_hold_label">Удержи 1.5 с:\nОтключить</string>
+</resources>
