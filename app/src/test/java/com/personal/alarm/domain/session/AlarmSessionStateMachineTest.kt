@@ -205,7 +205,7 @@ class AlarmSessionStateMachineTest {
     }
 
     @Test
-    fun `returning to foreground before 10 seconds cancels background grace`() {
+    fun `returning to foreground cancels background grace`() {
         val sm = createMachine()
         sm.startAlarm(1L, 7, 0, defaultSettings(inactivityTimeoutSec = 60))
         sm.onSwipeToSolve()
@@ -217,6 +217,46 @@ class AlarmSessionStateMachineTest {
 
         repeat(10) { sm.onTickOneSecond() }
         assertEquals(AlarmPhase.SOLVING_MUTED, sm.state.value.phase)
+    }
+
+    @Test
+    fun `returning to foreground after background re-ring mutes audio immediately`() {
+        val sm = createMachine()
+        sm.startAlarm(1L, 7, 0, defaultSettings(inactivityTimeoutSec = 60))
+        sm.onSwipeToSolve()
+
+        sm.onScreenVisibilityChanged(inForeground = false)
+        repeat(AlarmConstants.BACKGROUND_GRACE_SEC) { sm.onTickOneSecond() }
+        assertEquals(AlarmPhase.SOLVING_RE_RINGING, sm.state.value.phase)
+
+        val effects = sm.onScreenVisibilityChanged(inForeground = true)
+        assertEquals(AlarmPhase.SOLVING_MUTED, sm.state.value.phase)
+        assertTrue(effects.contains(AlarmSessionEffect.MuteAudio))
+        assertNull(sm.state.value.backgroundGraceRemainingSec)
+        assertTrue(sm.state.value.inactivityRemainingSec > 0)
+    }
+
+    @Test
+    fun `returning to foreground during re-ring respects mute fuse`() {
+        val sm = createMachine()
+        val settings = defaultSettings(
+            tasks = listOf(MathTaskConfig("m1", MathDifficulty.EASY, problemCount = 5)),
+            inactivityTimeoutSec = 3,
+        )
+        sm.startAlarm(1L, 7, 0, settings)
+        sm.onSwipeToSolve()
+
+        repeat(3) {
+            repeat(3) { sm.onTickOneSecond() }
+            if (it < 2) sm.onMathDigit(1)
+        }
+        assertEquals(AlarmPhase.SOLVING_RE_RINGING, sm.state.value.phase)
+        assertEquals(3, sm.state.value.reRingCount)
+
+        sm.onScreenVisibilityChanged(inForeground = false)
+        val effects = sm.onScreenVisibilityChanged(inForeground = true)
+        assertEquals(AlarmPhase.SOLVING_RE_RINGING, sm.state.value.phase)
+        assertFalse(effects.contains(AlarmSessionEffect.MuteAudio))
     }
 
     @Test

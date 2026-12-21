@@ -141,9 +141,9 @@
     <!-- Active Alarm & Wake-up Check -->
     <string name="test_alarm_badge">Тестовый будильник</string>
     <string name="call_paused_banner">Телефонный звонок — будильник на паузе</string>
-    <string name="swipe_dismiss">Выключить</string>
-    <string name="swipe_solve_dismiss">Решить и выключить</string>
-    <string name="button_snooze_min">Отложить (%1$d мин)</string>
+    <string name="swipe_dismiss">Свайп вверх — выключить</string>
+    <string name="swipe_solve_dismiss">Свайп вверх — решить и выключить</string>
+    <string name="button_snooze_min">Отложить на %1$d мин</string>
     <string name="status_sound_returns_in">Звук вернётся через %1$s</string>
     <string name="status_sound_returned">Звук вернулся — реши задачу!</string>
     <string name="status_call_paused_short">Телефонный звонок — пауза</string>

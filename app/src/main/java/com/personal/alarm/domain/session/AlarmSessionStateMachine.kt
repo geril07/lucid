@@ -342,6 +342,20 @@ class AlarmSessionStateMachine(
         val current = _state.value
         if (current.phase == AlarmPhase.IDLE) return emptyList()
 
+        if (
+            inForeground &&
+            current.phase == AlarmPhase.SOLVING_RE_RINGING &&
+            current.reRingCount < AlarmConstants.MAX_MUTE_RE_ENTRIES
+        ) {
+            _state.value = current.copy(
+                phase = AlarmPhase.SOLVING_MUTED,
+                isScreenInForeground = true,
+                inactivityRemainingSec = current.settings.inactivityTimeoutSec,
+                backgroundGraceRemainingSec = null,
+            )
+            return listOf(AlarmSessionEffect.MuteAudio)
+        }
+
         val nextGrace = when {
             inForeground -> null
             isSolving(current.phase) -> current.backgroundGraceRemainingSec ?: AlarmConstants.BACKGROUND_GRACE_SEC

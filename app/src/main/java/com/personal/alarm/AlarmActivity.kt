@@ -1,7 +1,8 @@
 package com.personal.alarm
 
-import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.text.format.DateFormat
 import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -9,10 +10,16 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,10 +31,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,13 +43,12 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -53,8 +60,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -75,6 +84,10 @@ import com.personal.alarm.ui.theme.isDarkThemeActive
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import java.util.function.Consumer
 import kotlin.math.roundToInt
 
 class AlarmActivity : ComponentActivity() {
@@ -85,17 +98,26 @@ class AlarmActivity : ComponentActivity() {
         setShowWhenLocked(true)
         setTurnScreenOn(true)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        window.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
+        window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+        window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+        window.attributes = window.attributes.apply {
+            setBlurBehindRadius(120)
+        }
         enableEdgeToEdge()
 
         setContent {
             val state by AlarmService.sessionState.collectAsState()
             val darkTheme = isDarkThemeActive(state.settings.themeMode)
 
-            LaunchedEffect(darkTheme) {
-                val barStyle = if (darkTheme) {
-                    SystemBarStyle.dark(Color.TRANSPARENT)
+            LaunchedEffect(state.phase, darkTheme) {
+                val barStyle = if (darkTheme || state.phase == AlarmPhase.RINGING) {
+                    SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
                 } else {
-                    SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                    SystemBarStyle.light(
+                        android.graphics.Color.TRANSPARENT,
+                        android.graphics.Color.TRANSPARENT,
+                    )
                 }
                 enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
             }
@@ -113,6 +135,8 @@ class AlarmActivity : ComponentActivity() {
                 AlarmSessionScreen(state = state)
             }
         }
+        // Must be called after setContent(), once the window has installed its DecorView.
+        runCatching { window.setBackgroundBlurRadius(120) }
     }
 
     override fun onStart() {
@@ -139,78 +163,185 @@ class AlarmActivity : ComponentActivity() {
 
 @Composable
 private fun AlarmSessionScreen(state: AlarmSessionState) {
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-    ) {
-        when (state.phase) {
-            AlarmPhase.RINGING -> RingingPhaseScreen(state)
-            AlarmPhase.SOLVING_MUTED, AlarmPhase.SOLVING_RE_RINGING -> SolvingPhaseScreen(state)
-            AlarmPhase.WAKE_CHECK_SHOWN -> WakeCheckPhaseScreen(state)
-            AlarmPhase.IDLE -> Unit
+    when (state.phase) {
+        AlarmPhase.RINGING -> RingingPhaseScreen(state)
+        AlarmPhase.SOLVING_MUTED, AlarmPhase.SOLVING_RE_RINGING -> {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background,
+            ) {
+                SolvingPhaseScreen(state)
+            }
         }
+        AlarmPhase.WAKE_CHECK_SHOWN -> {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background,
+            ) {
+                WakeCheckPhaseScreen(state)
+            }
+        }
+        AlarmPhase.IDLE -> Unit
     }
 }
 
 @Composable
 private fun RingingPhaseScreen(state: AlarmSessionState) {
-    Column(
+    val context = LocalContext.current
+    val windowManager = remember(context) {
+        context.getSystemService(WindowManager::class.java)
+    }
+    var blurEnabled by remember { mutableStateOf(windowManager.isCrossWindowBlurEnabled) }
+    DisposableEffect(windowManager) {
+        val listener = Consumer<Boolean> { blurEnabled = it }
+        windowManager.addCrossWindowBlurEnabledListener(context.mainExecutor, listener)
+        onDispose { windowManager.removeCrossWindowBlurEnabledListener(listener) }
+    }
+
+    val dateText = remember {
+        val locale = Locale.getDefault()
+        val pattern = DateFormat.getBestDateTimePattern(locale, "MMMMdEEEE")
+        LocalDate.now().format(DateTimeFormatter.ofPattern(pattern, locale))
+    }
+    val timeText = AlarmScheduleCalculator.formatTime(state.alarmHour, state.alarmMinute)
+    val hintText = if (state.tasks.isEmpty()) {
+        stringResource(R.string.swipe_dismiss)
+    } else {
+        stringResource(R.string.swipe_solve_dismiss)
+    }
+
+    val thresholdPx = with(LocalDensity.current) { 120.dp.toPx() }
+    var dragOffsetPx by remember { mutableFloatStateOf(0f) }
+    val dragProgress = (dragOffsetPx / thresholdPx).coerceIn(0f, 1f)
+
+    val hintPulse = rememberInfiniteTransition(label = "swipeHint")
+    val hintAlpha by hintPulse.animateFloat(
+        initialValue = 0.6f,
+        targetValue = 0.95f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 900),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "swipeHintAlpha",
+    )
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 48.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween,
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color.Black.copy(alpha = if (blurEnabled) 0.38f else 0.56f),
+                        Color.Black.copy(alpha = if (blurEnabled) 0.28f else 0.5f),
+                        Color.Black.copy(alpha = if (blurEnabled) 0.52f else 0.7f),
+                    ),
+                )
+            )
+            .pointerInput(thresholdPx) {
+                detectVerticalDragGestures(
+                    onDragStart = { dragOffsetPx = 0f },
+                    onDragEnd = {
+                        if (dragOffsetPx >= thresholdPx) {
+                            AlarmService.current()?.onSwipeToSolve()
+                        }
+                        dragOffsetPx = 0f
+                    },
+                    onDragCancel = { dragOffsetPx = 0f },
+                    onVerticalDrag = { _, dragAmount ->
+                        dragOffsetPx = (dragOffsetPx - dragAmount).coerceAtLeast(0f)
+                    },
+                )
+            },
     ) {
         Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .systemBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 16.dp)
+                .offset { IntOffset(0, -dragOffsetPx.roundToInt()) },
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(top = 64.dp),
         ) {
+            Spacer(modifier = Modifier.height(28.dp))
+
             if (state.isTestAlarm) {
                 Text(
                     text = stringResource(R.string.test_alarm_badge),
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 8.dp),
+                    color = Color.White.copy(alpha = 0.7f),
+                    modifier = Modifier.padding(bottom = 12.dp),
                 )
             }
+
             Text(
-                text = AlarmScheduleCalculator.formatTime(state.alarmHour, state.alarmMinute),
-                fontSize = 72.sp,
-                fontWeight = FontWeight.Light,
-                color = MaterialTheme.colorScheme.onBackground,
+                text = dateText,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+                color = Color.White.copy(alpha = 0.85f),
+                textAlign = TextAlign.Center,
             )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = timeText,
+                fontSize = 88.sp,
+                lineHeight = 96.sp,
+                fontWeight = FontWeight.Light,
+                color = Color.White,
+            )
+
             if (state.isCallPaused) {
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = stringResource(R.string.call_paused_banner),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.padding(top = 12.dp),
+                    color = Color.White.copy(alpha = 0.8f),
                 )
             }
-        }
 
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
-            SwipeActionBar(
-                label = if (state.tasks.isEmpty()) {
-                    stringResource(R.string.swipe_dismiss)
-                } else {
-                    stringResource(R.string.swipe_solve_dismiss)
-                },
-                onCompleted = { AlarmService.current()?.onSwipeToSolve() },
-            )
-
-            if (state.settings.snoozeEnabled) {
-                OutlinedButton(
-                    onClick = { AlarmService.current()?.onSnooze() },
-                    modifier = Modifier.height(52.dp),
-                ) {
-                    Text(stringResource(R.string.button_snooze_min, state.settings.snoozeDurationMin))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (state.settings.snoozeEnabled) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(Color.White.copy(alpha = 0.15f))
+                            .clickable { AlarmService.current()?.onSnooze() }
+                            .padding(horizontal = 26.dp, vertical = 16.dp),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Alarm,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(24.dp),
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.button_snooze_min,
+                                    state.settings.snoozeDurationMin,
+                                ),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = Color.White,
+                            )
+                        }
+                    }
                 }
             }
+
+            Text(
+                text = hintText,
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color.White.copy(alpha = hintAlpha * (1f - dragProgress * 0.7f)),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(bottom = 16.dp),
+            )
         }
     }
 }
@@ -389,70 +520,6 @@ private fun WakeCheckPhaseScreen(state: AlarmSessionState) {
             onConfirmed = { AlarmService.current()?.onWakeCheckConfirmed() },
             modifier = Modifier.padding(bottom = 32.dp),
         )
-    }
-}
-
-@Composable
-private fun SwipeActionBar(
-    label: String,
-    onCompleted: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val density = LocalDensity.current
-    val thumbSizeDp = 56.dp
-    val thumbSizePx = with(density) { thumbSizeDp.toPx() }
-    var trackWidthPx by remember { mutableFloatStateOf(0f) }
-    var dragOffsetPx by remember { mutableFloatStateOf(0f) }
-
-    val maxDrag = (trackWidthPx - thumbSizePx - with(density) { 12.dp.toPx() }).coerceAtLeast(1f)
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(68.dp)
-            .clip(RoundedCornerShape(34.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .onSizeChanged { trackWidthPx = it.width.toFloat() }
-            .padding(6.dp),
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        Box(
-            modifier = Modifier
-                .offset { IntOffset(dragOffsetPx.roundToInt(), 0) }
-                .size(thumbSizeDp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary)
-                .pointerInput(maxDrag) {
-                    detectHorizontalDragGestures(
-                        onDragEnd = {
-                            if (dragOffsetPx >= maxDrag * 0.8f) {
-                                onCompleted()
-                            }
-                            dragOffsetPx = 0f
-                        },
-                        onDragCancel = { dragOffsetPx = 0f },
-                        onHorizontalDrag = { _, dragAmount ->
-                            dragOffsetPx = (dragOffsetPx + dragAmount).coerceIn(0f, maxDrag)
-                        },
-                    )
-                },
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Default.ChevronRight,
-                contentDescription = label,
-                tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(32.dp),
-            )
-        }
     }
 }
 

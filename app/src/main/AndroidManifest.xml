@@ -39,6 +39,7 @@
             android:exported="false"
             android:launchMode="singleInstance"
             android:showWhenLocked="true"
+            android:theme="@style/Theme.Alarm.Ringing"
             android:turnScreenOn="true" />
 
         <service

@@ -141,9 +141,9 @@
     <!-- Active Alarm & Wake-up Check -->
     <string name="test_alarm_badge">Test alarm</string>
     <string name="call_paused_banner">Phone call — alarm paused</string>
-    <string name="swipe_dismiss">Dismiss</string>
-    <string name="swipe_solve_dismiss">Solve to dismiss</string>
-    <string name="button_snooze_min">Snooze (%1$d min)</string>
+    <string name="swipe_dismiss">Swipe up to stop</string>
+    <string name="swipe_solve_dismiss">Swipe up to solve</string>
+    <string name="button_snooze_min">Snooze for %1$d min</string>
     <string name="status_sound_returns_in">Sound returns in %1$s</string>
     <string name="status_sound_returned">Sound returned — solve the task!</string>
     <string name="status_call_paused_short">Phone call — paused</string>
