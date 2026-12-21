@@ -18,6 +18,7 @@
     <string name="action_delete_count">Удалить (%1$d)</string>
     <string name="action_delete">Удалить</string>
     <string name="action_save">Сохранить</string>
+    <string name="action_done">Готово</string>
     <string name="action_cancel">Отмена</string>
     <string name="action_back">Назад</string>
     <string name="action_try">Попробовать</string>
@@ -25,7 +26,10 @@
 
     <!-- Alarm editor -->
     <string name="editor_new_alarm">Новый будильник</string>
-    <string name="editor_edit_alarm">Редактировать</string>
+    <string name="editor_edit_alarm">Редактировать будильник</string>
+    <string name="editor_alarm_in">Будильник через %1$s</string>
+    <string name="editor_hour_label">Ч</string>
+    <string name="editor_minute_label">М</string>
     <string name="repeat_label">Повторение</string>
     <string name="repeat_once">Одноразово</string>
     <string name="repeat_once_today">Одноразово · сегодня</string>

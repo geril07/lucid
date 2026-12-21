@@ -18,6 +18,7 @@
     <string name="action_delete_count">Delete (%1$d)</string>
     <string name="action_delete">Delete</string>
     <string name="action_save">Save</string>
+    <string name="action_done">Done</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_back">Back</string>
     <string name="action_try">Try</string>
@@ -26,6 +27,9 @@
     <!-- Alarm editor -->
     <string name="editor_new_alarm">New alarm</string>
     <string name="editor_edit_alarm">Edit alarm</string>
+    <string name="editor_alarm_in">Alarm in %1$s</string>
+    <string name="editor_hour_label">H</string>
+    <string name="editor_minute_label">M</string>
     <string name="repeat_label">Repeat</string>
     <string name="repeat_once">Once</string>
     <string name="repeat_once_today">Once · today</string>

@@ -20,7 +20,7 @@ import com.personal.alarm.domain.model.TaskConfig
 import com.personal.alarm.domain.session.AlarmPhase
 import com.personal.alarm.service.AlarmService
 import com.personal.alarm.ui.alarm.PreDismissScreen
-import com.personal.alarm.ui.main.AlarmEditorBottomSheet
+import com.personal.alarm.ui.main.AlarmEditorDialog
 import com.personal.alarm.ui.main.AlarmListScreen
 import com.personal.alarm.ui.main.MainViewModel
 import com.personal.alarm.ui.settings.SettingsScreen
@@ -153,7 +153,7 @@ class MainActivity : ComponentActivity() {
                             val liveEditingAlarm = editingAlarm?.let { ed ->
                                 alarms.find { it.id == ed.id } ?: ed
                             }
-                            AlarmEditorBottomSheet(
+                            AlarmEditorDialog(
                                 editingAlarm = liveEditingAlarm,
                                 onDismiss = { showAlarmSheet = false },
                                 onSave = { id, hour, minute, repeatMode, customDays ->

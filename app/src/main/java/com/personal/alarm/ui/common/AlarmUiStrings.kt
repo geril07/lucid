@@ -30,11 +30,9 @@ object AlarmUiStrings {
         DayOfWeek.SUNDAY,
     )
 
-    fun formatTimeUntil(context: Context, now: ZonedDateTime, target: ZonedDateTime): String {
+    fun formatDurationUntil(context: Context, now: ZonedDateTime, target: ZonedDateTime): String? {
         val totalMinutes = Duration.between(now, target).toMinutes()
-        if (totalMinutes <= 0L) {
-            return context.getString(R.string.next_in_less_than_min)
-        }
+        if (totalMinutes <= 0L) return null
         val days = totalMinutes / (24 * 60)
         val hours = (totalMinutes % (24 * 60)) / 60
         val minutes = totalMinutes % 60
@@ -46,7 +44,13 @@ object AlarmUiStrings {
                 add(context.getString(R.string.unit_minutes_short, minutes))
             }
         }
-        return context.getString(R.string.next_in_prefix, parts.joinToString(" "))
+        return parts.joinToString(" ")
+    }
+
+    fun formatTimeUntil(context: Context, now: ZonedDateTime, target: ZonedDateTime): String {
+        val duration = formatDurationUntil(context, now, target)
+            ?: return context.getString(R.string.next_in_less_than_min)
+        return context.getString(R.string.next_in_prefix, duration)
     }
 
     fun formatScheduleLabel(context: Context, alarm: Alarm, now: ZonedDateTime): String {
